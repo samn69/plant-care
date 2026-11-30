@@ -321,6 +321,7 @@ const DIR_NAME = { N: 'North', NE: 'North-east', E: 'East', SE: 'South-east', S:
 const DIR_LIGHT = { N: 1, NE: 1.5, E: 2, SE: 2.5, S: 3, SW: 2.5, W: 2, NW: 1.5 };
 const DIST = { sill: { label: 'On the windowsill', d: 0 }, near: { label: 'Within 1 m', d: -0.5 }, mid: { label: '1–2 m away', d: -1 }, far: { label: 'More than 2 m away', d: -2 } };
 const CLIMATE_FRESH_DAYS = 7;
+const CLIMATE_UPDATE_HOURS = 48; // ask for a new thermometer reading this often
 
 // ---------- Data ----------
 const KEY = 'pc_data';
@@ -696,10 +697,12 @@ function seasonNote() {
 }
 function climateCard() {
   const c = D.climate; const fresh = freshClimate();
-  let html = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Indoor climate</h2>';
+  const due = !c || now() - new Date(c.at) >= CLIMATE_UPDATE_HOURS * 3600 * 1000;
+  let html = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Indoor climate' + (due && c ? ' <span class="tag late">update</span>' : '') + '</h2>';
   if (c) html += '<div style="font-size:20px;font-weight:600;margin-top:4px">' + c.temp + ' °C · ' + c.hum + '%</div><div class="muted">' + (fresh ? 'Measured ' + ago(c.at) : 'Measured ' + ago(c.at) + ': out of date, not used') + '</div>';
   else html += '<div class="muted" style="margin-top:4px">Type in your thermometer’s reading: dry or cold air changes what the plants need.</div>';
-  html += '</div><button class="btn small" data-climate>' + (c ? 'Update' : 'Add') + '</button></div>';
+  if (due && c) html += '<div class="muted" style="margin-top:4px">⏰ Time for a new reading: check Govee Home and update it every 2 days.</div>';
+  html += '</div><button class="btn small' + (due ? ' primary' : '') + '" data-climate>' + (c ? 'Update' : 'Add') + '</button></div>';
   html += '<div id="climateForm" class="hidden" style="margin-top:10px"><div class="row"><div class="grow"><label class="muted">Temperature °C</label><input id="cTemp" type="text" inputmode="decimal" value="' + (c ? c.temp : '') + '"></div><div class="grow"><label class="muted">Humidity %</label><input id="cHum" type="text" inputmode="decimal" value="' + (c ? c.hum : '') + '"></div></div><button class="btn primary wide" style="margin-top:8px" data-climate-save>Save</button></div>';
   return html + '</div>';
 }
